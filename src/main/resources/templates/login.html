@@ -1,0 +1,142 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitSync - Login</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f7f2;
+            margin: 0;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 400px;
+            margin: 60px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #ccc;
+        }
+
+        h1 {
+            text-align: center;
+            color: #23834a;
+        }
+
+        p {
+            text-align: center;
+            color: #666;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 7px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 25px;
+            background: #23834a;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #176535;
+        }
+
+        .error {
+            color: red;
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .home {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #23834a;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Welcome to FitSync 💚</h1>
+    <p>Login to continue your fitness journey</p>
+    <p class="success"
+       th:if="${param.resetSuccess}">
+        Password reset successfully! Please login.
+    </p>
+
+    <form th:action="@{/login}" method="post">
+
+        <label>Email</label>
+        <input type="email" name="email"
+               placeholder="Enter your email" required>
+
+        <label>Password</label>
+        <div style="position: relative;">
+            <input type="password"
+                   id="loginPassword"
+                   name="password"
+                   placeholder="Enter your password"
+                   required>
+
+            <span onclick="togglePassword('loginPassword', this)"
+                  style="position:absolute; right:12px; top:18px; cursor:pointer;">
+        Show
+    </span>
+        </div>
+
+        <button type="submit">Login</button>
+        <a href="/forgot-password" class="home">
+            Forgot Password?
+        </a>
+
+        <p class="error" th:if="${error}" th:text="${error}"></p>
+
+    </form>
+
+    <a href="/register" class="home">New user? Register here</a>
+    <a href="/" class="home">Back to Home</a>
+
+</div>
+<script>
+    function togglePassword(id, element) {
+        const password = document.getElementById(id);
+
+        if (password.type === "password") {
+            password.type = "text";
+            element.textContent = "Hide";
+        } else {
+            password.type = "password";
+            element.textContent = "Show";
+        }
+    }
+</script>
+
+</body>
+</html>

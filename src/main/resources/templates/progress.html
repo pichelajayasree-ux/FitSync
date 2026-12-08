@@ -1,0 +1,658 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitSync - Progress Tracking</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7f5;
+            color: #26352c;
+        }
+
+        header {
+            background: #198754;
+            color: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        header h2 {
+            margin: 0;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            margin-left: 18px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 18px;
+        }
+
+        .heading {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .heading h1 {
+            color: #198754;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        .date-box {
+            text-align: center;
+        }
+
+        input[type="date"],
+        input[type="number"] {
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .summary-card {
+            background: #e8f5ed;
+            padding: 18px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .summary-card h3 {
+            margin: 0 0 10px;
+            font-size: 15px;
+        }
+
+        .summary-card p {
+            color: #198754;
+            font-size: 23px;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .section-title {
+            color: #198754;
+            margin-top: 0;
+        }
+
+        .task {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .task:last-child {
+            border-bottom: none;
+        }
+
+        .task input {
+            width: 18px;
+            height: 18px;
+            accent-color: #198754;
+        }
+
+        .water-controls {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            margin-top: 15px;
+        }
+
+        .water-controls button {
+            background: #198754;
+            color: white;
+            border: none;
+            padding: 10px 17px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        #waterCount {
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .progress-bar {
+            background: #e2e8e4;
+            height: 18px;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+
+        .progress-fill {
+            background: #198754;
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .buttons button {
+            border: none;
+            padding: 12px 22px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .save-btn {
+            background: #198754;
+            color: white;
+        }
+
+        .reset-btn {
+            background: #dc3545;
+            color: white;
+        }
+
+        .message {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        .success {
+            color: #198754;
+        }
+
+        .error {
+            color: #dc3545;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            header a {
+                margin: 5px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>💚 FitSync</h2>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/workout">Workout</a>
+        <a href="/diet">Diet</a>
+        <a href="/progress">Progress</a>
+    </nav>
+</header>
+
+<div class="container">
+
+    <div class="heading">
+        <h1>📊 Daily Progress Tracking</h1>
+        <p>Track your workouts, meals, water and fitness journey.</p>
+    </div>
+
+    <div class="card date-box">
+        <h3>Select Tracking Date</h3>
+        <input type="date" id="trackingDate">
+    </div>
+
+    <div class="card">
+        <h2 class="section-title">Your Daily Overview</h2>
+
+        <div class="summary">
+
+            <div class="summary-card">
+                <h3>Overall Progress</h3>
+                <p id="percentage">0%</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>Water Intake</h3>
+                <p id="waterSummary">0 / 8</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>Daily Workouts</h3>
+                <p id="workoutSummary">0 / 4</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>Meals</h3>
+                <p id="mealSummary">0 / 4</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>Workout Plan</h3>
+                <p id="workoutPlanSummary">Not completed</p>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 class="section-title">🏋️ Workout Plan Completion</h2>
+
+        <div class="task">
+            <input type="checkbox" id="workoutPlanCompleted">
+            <label for="workoutPlanCompleted">
+                I have completed today's personalized workout plan
+            </label>
+        </div>
+
+        <p style="color:#68776d;font-size:14px;">
+            Mark this after completing your workout plan on the Workout page.
+        </p>
+    </div>
+
+    <div class="card">
+        <h2 class="section-title">🏃 Daily Workout Activities</h2>
+
+        <div class="task">
+            <input type="checkbox" class="workout" id="walking">
+            <label for="walking">Walking / Running</label>
+        </div>
+
+        <div class="task">
+            <input type="checkbox" class="workout" id="strengthTraining">
+            <label for="strengthTraining">Strength Training</label>
+        </div>
+
+        <div class="task">
+            <input type="checkbox" class="workout" id="yoga">
+            <label for="yoga">Yoga / Stretching</label>
+        </div>
+
+        <div class="task">
+            <input type="checkbox" class="workout" id="cardio">
+            <label for="cardio">Cardio Exercise</label>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 class="section-title">🥗 Daily Meal Tracking</h2>
+
+        <div class="task">
+            <input type="checkbox" class="meal" id="breakfast">
+            <label for="breakfast">Breakfast</label>
+        </div>
+
+        <div class="task">
+            <input type="checkbox" class="meal" id="lunch">
+            <label for="lunch">Lunch</label>
+        </div>
+
+        <div class="task">
+            <input type="checkbox" class="meal" id="snacks">
+            <label for="snacks">Evening Snacks</label>
+        </div>
+
+        <div class="task">
+            <input type="checkbox" class="meal" id="dinner">
+            <label for="dinner">Dinner</label>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 class="section-title">💧 Water Intake</h2>
+
+        <p>Recommended daily tracking target: 8 glasses</p>
+
+        <div class="water-controls">
+            <button type="button" onclick="changeWater(-1)">−</button>
+            <span id="waterCount">0</span>
+            <button type="button" onclick="changeWater(1)">+</button>
+            <span>Glasses</span>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 class="section-title">⚖️ Weight Tracking</h2>
+
+        <label for="weight">Today's Weight (kg)</label>
+        <br><br>
+        <input type="number" id="weight" min="1" max="500"
+               step="0.1" placeholder="Enter your weight">
+    </div>
+
+    <div class="card">
+        <h2 class="section-title">📈 Overall Daily Progress</h2>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <p id="progressText">0% Completed</p>
+
+        <div class="buttons">
+            <button class="save-btn" onclick="saveProgress()">
+                Save Progress
+            </button>
+
+            <button class="reset-btn" onclick="resetProgress()">
+                Reset Day
+            </button>
+        </div>
+
+        <p id="message" class="message"></p>
+    </div>
+
+</div>
+
+<script>
+    const dateInput = document.getElementById("trackingDate");
+
+    let water = 0;
+    let workoutPlanCompleted = false;
+
+    function todayDate() {
+        const today = new Date();
+        const year = today.getFullYear();
+        const month = String(today.getMonth() + 1).padStart(2, "0");
+        const day = String(today.getDate()).padStart(2, "0");
+
+        return `${year}-${month}-${day}`;
+    }
+
+    dateInput.value = todayDate();
+
+    function getRequestData() {
+        return {
+            date: dateInput.value,
+            water: water,
+            walking: document.getElementById("walking").checked,
+            strengthTraining: document.getElementById("strengthTraining").checked,
+            yoga: document.getElementById("yoga").checked,
+            cardio: document.getElementById("cardio").checked,
+            breakfast: document.getElementById("breakfast").checked,
+            lunch: document.getElementById("lunch").checked,
+            snacks: document.getElementById("snacks").checked,
+            dinner: document.getElementById("dinner").checked,
+            weight: document.getElementById("weight").value
+        };
+    }
+
+    function changeWater(amount) {
+        water = Math.max(0, Math.min(20, water + amount));
+
+        document.getElementById("waterCount").textContent = water;
+
+        updateProgress();
+    }
+
+    function updateProgress() {
+        const workouts = document.querySelectorAll(".workout:checked").length;
+        const meals = document.querySelectorAll(".meal:checked").length;
+        const waterDone = Math.min(water, 8);
+        const planDone = workoutPlanCompleted ? 1 : 0;
+
+        const total = workouts + meals + waterDone + planDone;
+        const percentage = Math.round((total / 17) * 100);
+
+        document.getElementById("percentage").textContent =
+            percentage + "%";
+
+        document.getElementById("waterSummary").textContent =
+            water + " / 8";
+
+        document.getElementById("workoutSummary").textContent =
+            workouts + " / 4";
+
+        document.getElementById("mealSummary").textContent =
+            meals + " / 4";
+
+        document.getElementById("workoutPlanSummary").textContent =
+            workoutPlanCompleted ? "Completed" : "Not completed";
+
+        document.getElementById("progressFill").style.width =
+            percentage + "%";
+
+        document.getElementById("progressText").textContent =
+            percentage + "% Completed";
+    }
+
+    async function loadProgress() {
+        try {
+            const response = await fetch(
+                "/progress/load?date=" + dateInput.value
+            );
+
+            if (!response.ok) {
+                throw new Error("Unable to load progress.");
+            }
+
+            const data = await response.json();
+
+            water = data.water || 0;
+
+            document.getElementById("walking").checked =
+                !!data.walking;
+
+            document.getElementById("strengthTraining").checked =
+                !!data.strengthTraining;
+
+            document.getElementById("yoga").checked =
+                !!data.yoga;
+
+            document.getElementById("cardio").checked =
+                !!data.cardio;
+
+            document.getElementById("breakfast").checked =
+                !!data.breakfast;
+
+            document.getElementById("lunch").checked =
+                !!data.lunch;
+
+            document.getElementById("snacks").checked =
+                !!data.snacks;
+
+            document.getElementById("dinner").checked =
+                !!data.dinner;
+
+            document.getElementById("weight").value =
+                data.weight ?? "";
+
+            workoutPlanCompleted = !!data.workoutPlanCompleted;
+
+            document.getElementById("workoutPlanCompleted").checked =
+                workoutPlanCompleted;
+
+            document.getElementById("waterCount").textContent = water;
+
+            updateProgress();
+
+            document.getElementById("message").textContent = "";
+
+        } catch (error) {
+            document.getElementById("message").textContent =
+                error.message;
+
+            document.getElementById("message").className =
+                "message error";
+        }
+    }
+
+    async function saveProgress() {
+        const data = getRequestData();
+
+        if (!data.date) {
+            alert("Please select a date.");
+            return;
+        }
+
+        const params = new URLSearchParams();
+
+        Object.keys(data).forEach(key => {
+            params.append(key, data[key] ?? "");
+        });
+
+        try {
+            const response = await fetch("/progress/save", {
+                method: "POST",
+                headers: {
+                    "Content-Type":
+                        "application/x-www-form-urlencoded"
+                },
+                body: params.toString()
+            });
+
+            const result = await response.text();
+
+            if (!response.ok) {
+                throw new Error(result);
+            }
+
+            document.getElementById("message").textContent = result;
+            document.getElementById("message").className =
+                "message success";
+
+        } catch (error) {
+            document.getElementById("message").textContent =
+                error.message;
+
+            document.getElementById("message").className =
+                "message error";
+        }
+    }
+
+    async function saveWorkoutPlanStatus() {
+        const params = new URLSearchParams();
+
+        params.append("date", dateInput.value);
+        params.append(
+            "completed",
+            document.getElementById("workoutPlanCompleted").checked
+        );
+
+        try {
+            const response = await fetch(
+                "/progress/workout-complete",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type":
+                            "application/x-www-form-urlencoded"
+                    },
+                    body: params.toString()
+                }
+            );
+
+            const result = await response.text();
+
+            if (!response.ok) {
+                throw new Error(result);
+            }
+
+            workoutPlanCompleted =
+                document.getElementById("workoutPlanCompleted").checked;
+
+            updateProgress();
+
+            document.getElementById("message").textContent = result;
+            document.getElementById("message").className =
+                "message success";
+
+        } catch (error) {
+            document.getElementById("message").textContent =
+                error.message;
+
+            document.getElementById("message").className =
+                "message error";
+
+            await loadProgress();
+        }
+    }
+
+    async function resetProgress() {
+        if (!confirm("Are you sure you want to reset this day's progress?")) {
+            return;
+        }
+
+        const params = new URLSearchParams();
+        params.append("date", dateInput.value);
+
+        try {
+            const response = await fetch("/progress/reset", {
+                method: "POST",
+                headers: {
+                    "Content-Type":
+                        "application/x-www-form-urlencoded"
+                },
+                body: params.toString()
+            });
+
+            const result = await response.text();
+
+            if (!response.ok) {
+                throw new Error(result);
+            }
+
+            await loadProgress();
+
+            document.getElementById("message").textContent = result;
+            document.getElementById("message").className =
+                "message success";
+
+        } catch (error) {
+            document.getElementById("message").textContent =
+                error.message;
+
+            document.getElementById("message").className =
+                "message error";
+        }
+    }
+
+    document.querySelectorAll(".workout, .meal").forEach(item => {
+        item.addEventListener("change", updateProgress);
+    });
+
+    document.getElementById("workoutPlanCompleted")
+        .addEventListener("change", saveWorkoutPlanStatus);
+
+    document.getElementById("weight")
+        .addEventListener("input", updateProgress);
+
+    dateInput.addEventListener("change", loadProgress);
+
+    loadProgress();
+</script>
+
+</body>
+</html>

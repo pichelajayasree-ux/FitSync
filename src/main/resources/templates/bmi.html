@@ -1,0 +1,62 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>FitSync - BMI Calculator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f7f2;
+            text-align: center;
+            padding: 50px 15px;
+        }
+        .container {
+            max-width: 450px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #ccc;
+        }
+        h1 {
+            color: #23834a;
+        }
+        .result {
+            font-size: 42px;
+            color: #23834a;
+            font-weight: bold;
+        }
+        .category {
+            font-size: 22px;
+            margin: 15px;
+        }
+        a {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 22px;
+            background: #23834a;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Your BMI Result</h1>
+
+    <p>Weight: <span th:text="${weight}"></span> kg</p>
+    <p>Height: <span th:text="${height}"></span> cm</p>
+
+    <div class="result" th:text="${bmi}"></div>
+
+    <div class="category" th:text="${category}"></div>
+
+    <p>BMI helps you understand your weight category.</p>
+
+    <a href="/">Go to Home</a>
+</div>
+
+</body>
+</html>

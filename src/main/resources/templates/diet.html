@@ -1,0 +1,1076 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FitSync - Personalized Diet Plan</title>
+
+    <style>
+        :root {
+            --green: #198754;
+            --dark-green: #12643d;
+            --light-green: #eaf7ef;
+            --bg: #f5f8f6;
+            --white: #ffffff;
+            --text: #20352a;
+            --muted: #718078;
+            --border: #e2ebe5;
+            --shadow: 0 8px 25px rgba(20,70,42,.07);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: white;
+            padding: 17px 6%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+            box-shadow: 0 2px 12px rgba(0,0,0,.05);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .brand {
+            font-size: 23px;
+            font-weight: 800;
+            color: var(--green);
+        }
+
+        .navlinks {
+            display: flex;
+            gap: 22px;
+            flex-wrap: wrap;
+        }
+
+        .navlinks a {
+            text-decoration: none;
+            color: #52635a;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .navlinks a:hover,
+        .navlinks a.active {
+            color: var(--green);
+        }
+
+        .hero {
+            background: linear-gradient(120deg, #12643d, #25a765);
+            color: white;
+            padding: 38px 6%;
+        }
+
+        .hero small {
+            letter-spacing: 2px;
+            font-weight: 700;
+            opacity: .85;
+        }
+
+        .hero h1 {
+            font-size: clamp(27px, 4vw, 38px);
+            margin: 10px 0;
+        }
+
+        .hero p {
+            color: #e0f5e8;
+            line-height: 1.7;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1150px;
+            margin: 28px auto 45px;
+        }
+
+        .section-title {
+            font-size: 19px;
+            font-weight: 750;
+            margin-bottom: 14px;
+        }
+
+        .label {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 750;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 20px 0 10px;
+        }
+
+        .bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        select {
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: white;
+            color: var(--text);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .chosen {
+            background: var(--light-green);
+            border-left: 4px solid var(--green);
+            padding: 15px 18px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-weight: 750;
+            color: var(--dark-green);
+        }
+
+        .tips {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px 22px;
+            margin-bottom: 22px;
+            box-shadow: var(--shadow);
+            line-height: 1.7;
+        }
+
+        .tips b {
+            color: var(--green);
+        }
+
+        .tips ul {
+            margin: 8px 0 0 20px;
+            color: var(--muted);
+        }
+
+        .days {
+            display: flex;
+            gap: 9px;
+            overflow-x: auto;
+            padding: 5px 2px 13px;
+            margin-bottom: 15px;
+        }
+
+        .days button {
+            flex: 0 0 auto;
+            padding: 11px 19px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: white;
+            color: var(--text);
+            font-weight: 700;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .days button:hover {
+            border-color: var(--green);
+            color: var(--green);
+        }
+
+        .days button.on {
+            background: var(--green);
+            color: white;
+            border-color: var(--green);
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin: 12px 0 25px;
+        }
+
+        .pill {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 17px;
+            box-shadow: var(--shadow);
+        }
+
+        .pill b {
+            display: block;
+            color: var(--green);
+            font-size: 25px;
+            margin-bottom: 4px;
+        }
+
+        .pill span {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+            gap: 20px;
+        }
+
+        .meal {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 17px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: transform .2s, box-shadow .2s;
+        }
+
+        .meal:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 13px 30px rgba(20,70,42,.12);
+        }
+
+        .img {
+            height: 180px;
+            background: linear-gradient(135deg, #c7ecd4, #f6e7b4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+            position: relative;
+        }
+
+        .img img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .tag {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: rgba(18,70,42,.88);
+            color: white;
+            font-size: 12px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            z-index: 2;
+            font-weight: 700;
+        }
+
+        .dot {
+            position: absolute;
+            top: 13px;
+            right: 13px;
+            width: 17px;
+            height: 17px;
+            border: 2px solid;
+            background: white;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dot i {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: block;
+        }
+
+        .body {
+            padding: 17px;
+        }
+
+        .body h3 {
+            font-size: 16px;
+            margin-bottom: 9px;
+            line-height: 1.4;
+        }
+
+        .kcal {
+            color: var(--green);
+            font-weight: 800;
+            font-size: 15px;
+        }
+
+        .badge {
+            display: inline-block;
+            margin-left: 6px;
+            font-size: 11px;
+            background: var(--light-green);
+            color: var(--green);
+            padding: 4px 9px;
+            border-radius: 20px;
+            font-weight: 700;
+        }
+
+        .macros {
+            display: flex;
+            justify-content: space-between;
+            gap: 5px;
+            margin-top: 15px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .macros b {
+            color: var(--text);
+        }
+
+        .note {
+            background: #fff9e9;
+            color: #806b35;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 25px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        footer {
+            text-align: center;
+            background: #123f2a;
+            color: #d9eee1;
+            padding: 22px;
+            font-size: 13px;
+        }
+
+        @media(max-width: 650px) {
+            .navbar {
+                padding: 15px 5%;
+            }
+
+            .navlinks {
+                gap: 13px;
+            }
+
+            .container {
+                width: 92%;
+            }
+
+            .summary {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .hero {
+                padding: 30px 5%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="brand">💚 FitSync</div>
+
+    <div class="navlinks">
+        <a href="/">Home</a>
+        <a href="/workout">Workouts</a>
+        <a href="/diet" class="active">Diet Plans</a>
+        <a href="/progress">Progress</a>
+        <a href="/logout">Logout</a>
+    </div>
+</nav>
+
+<header class="hero">
+    <small>HEALTHY EATING • HEALTHY LIVING</small>
+    <h1>🥗 Your Personalized Diet Plan</h1>
+    <p th:text="'Welcome, ' + ${fullName} + '! Your nutrition journey starts here.'">
+        Your personalized nutrition journey starts here.
+    </p>
+</header>
+
+<main class="container">
+
+    <h2 class="section-title">Your Nutrition Dashboard</h2>
+
+    <div hidden>
+        <span id="registeredGoal" th:text="${fitnessGoal}"></span>
+        <span id="registeredFood" th:text="${foodPreference}"></span>
+        <span id="registeredPcos" th:text="${pcosSupport}"></span>
+    </div>
+
+    <div class="label">Select your plan week</div>
+
+    <div class="bar">
+        <select id="weekSel" onchange="setWeek(this.value)">
+            <option value="0">Week 1</option>
+            <option value="1">Week 2</option>
+            <option value="2">Week 3</option>
+            <option value="3">Week 4</option>
+        </select>
+    </div>
+
+    <div class="chosen" id="chosen"></div>
+
+    <div class="tips" id="tips"></div>
+
+    <div class="label">Choose your day</div>
+    <div class="days" id="days"></div>
+
+    <h2 class="section-title">Daily Nutrition Summary</h2>
+    <div class="summary" id="summary"></div>
+
+    <h2 class="section-title">Today's Meal Plan</h2>
+    <div class="grid" id="meals"></div>
+
+    <p class="note">
+        General guidance only, not medical advice. For PCOD/PCOS or any
+        health condition, follow your doctor's or dietitian's plan.
+    </p>
+
+</main>
+
+<footer>
+    © 2026 FitSync | Eat Healthy • Stay Active • Live Better
+</footer>
+
+<script>
+    /* ================= IMAGES ================= */
+
+    const IMAGE_FOLDER = "/images/";
+
+    const slug = n => n.toLowerCase()
+        .replace(/&/g, "and")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/(^-|-$)/g, "");
+
+    const photoCache = {};
+
+    async function getJSON(url) {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(response.status);
+        return response.json();
+    }
+
+    async function findPhoto(term) {
+        if (photoCache[term] !== undefined) {
+            return photoCache[term];
+        }
+
+        let url = null;
+
+        try {
+            const data = await getJSON(
+                "https://www.themealdb.com/api/json/v1/1/search.php?s="
+                + encodeURIComponent(term)
+            );
+
+            if (data.meals && data.meals[0]) {
+                url = data.meals[0].strMealThumb;
+            }
+        } catch (error) {
+            console.warn("MealDB failed:", term, error);
+        }
+
+        if (!url) {
+            try {
+                const data = await getJSON(
+                    "https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=1&prop=pageimages&piprop=thumbnail&pithumbsize=600&gsrsearch="
+                    + encodeURIComponent(term + " food")
+                );
+
+                const pages = data.query && data.query.pages;
+                const page = pages && Object.values(pages)[0];
+
+                if (page && page.thumbnail) {
+                    url = page.thumbnail.source;
+                }
+            } catch (error) {
+                console.warn("Wikipedia failed:", term, error);
+            }
+        }
+
+        photoCache[term] = url;
+        return url;
+    }
+
+    async function imgError(element) {
+        const step = element.dataset.step || "0";
+
+        const flickr =
+            "https://loremflickr.com/600/380/"
+            + encodeURIComponent(
+                element.dataset.wiki
+                    .replace(/\(.*\)/, "")
+                    .trim()
+                    .split(/\s+/)
+                    .join(",")
+            )
+            + ",food";
+
+        if (step === "0") {
+            element.dataset.step = "1";
+
+            const photo = await findPhoto(element.dataset.wiki);
+
+            if (photo) {
+                element.src = photo;
+                return;
+            }
+
+            element.dataset.step = "2";
+            element.src = flickr;
+            return;
+        }
+
+        if (step === "1") {
+            element.dataset.step = "2";
+            element.src = flickr;
+            return;
+        }
+
+        element.remove();
+    }
+
+    /* ================= GOALS ================= */
+
+    const GOALS = {
+
+        loss: {
+            e: "🔥",
+            name: "Weight Loss",
+            sub: "Calorie deficit",
+            k: .85,
+            p: 1.10,
+            c: .80,
+            f: .80,
+            rank: m => -m[1],
+            badge: m => m[1] <= 330
+                ? "Low calorie"
+                : (m[2] >= 20 ? "High protein" : "Light"),
+            tips: [
+                "Eat slowly and stop at 80% full.",
+                "Protein and fibre in every meal help you feel full.",
+                "Drink enough water and limit sugary drinks.",
+                "Include regular physical activity."
+            ]
+        },
+
+        gain: {
+            e: "⚖️",
+            name: "Weight Gain",
+            sub: "Calorie surplus",
+            k: 1.25,
+            p: 1.15,
+            c: 1.30,
+            f: 1.25,
+            rank: m => m[1],
+            badge: m => m[1] >= 400
+                ? "Calorie dense"
+                : "Energy boost",
+            tips: [
+                "Add extra roti, rice, nuts or peanut butter.",
+                "Avoid skipping meals.",
+                "Include nutritious snacks between meals.",
+                "Combine balanced eating with strength training."
+            ]
+        },
+
+        muscle: {
+            e: "💪",
+            name: "Muscle Gain",
+            sub: "High protein",
+            k: 1.10,
+            p: 1.35,
+            c: 1.05,
+            f: 1.00,
+            rank: m => m[2],
+            badge: m => m[2] >= 22
+                ? "High protein"
+                : "Protein rich",
+            tips: [
+                "Include protein-rich foods in your meals.",
+                "Have a balanced meal after your workout.",
+                "Get enough sleep for recovery.",
+                "Include curd, paneer, eggs or other protein sources."
+            ]
+        },
+
+        pcod: {
+            e: "🌸",
+            name: "PCOD / PCOS",
+            sub: "Balanced, fibre-rich nutrition",
+            k: .90,
+            p: 1.15,
+            c: .70,
+            f: 1.00,
+            rank: m => -m[3],
+            badge: m => m[3] <= 30
+                ? "Lower carb"
+                : "Fibre rich",
+            tips: [
+                "Choose whole grains, millets and lentils.",
+                "Limit sugary drinks and highly processed foods.",
+                "Include vegetables, seeds and protein-rich foods.",
+                "Include regular physical activity."
+            ]
+        },
+
+        maintenance: {
+            e: "⚖️",
+            name: "Weight Maintenance",
+            sub: "Balanced nutrition",
+            k: 1,
+            p: 1,
+            c: 1,
+            f: 1,
+            rank: m => -Math.abs(m[1] - 350),
+            badge: m => "Balanced",
+            tips: [
+                "Eat balanced meals regularly.",
+                "Include vegetables, fruits and protein.",
+                "Drink enough water.",
+                "Combine daily activity with adequate sleep."
+            ]
+        }
+    };
+
+    /* ================= FOOD DATA =================
+       [name, kcal, protein, carbs, fat, emoji, wiki title]
+    */
+
+    const DATA = {
+
+        veg: {
+
+            Breakfast: [
+                ["Poha with Peanuts",310,8,52,8,"🍚","Poha"],
+                ["Idli with Sambar",280,10,50,4,"🍘","Idli"],
+                ["Oats Banana Porridge",320,11,56,6,"🥣","Oatmeal"],
+                ["Besan Chilla with Mint Chutney",290,14,34,10,"🥞","Besan Chilla with Mint Chutney"],
+                ["Moong Dal Dosa",300,13,45,6,"🥞","Dosa"],
+                ["Vegetable Upma",270,7,44,7,"🍲","Upma"],
+                ["Paneer Paratha with Curd",380,16,42,16,"🫓","Paratha"],
+                ["Greek Yogurt Fruit Bowl",260,15,34,6,"🍓","Yogurt"]
+            ],
+
+            Lunch: [
+                ["Roti, Paneer Bhurji & Salad",480,24,48,20,"🫓","Paneer"],
+                ["Rajma Rice Bowl",470,18,76,8,"🍛","Rajma"],
+                ["Chole with Brown Rice",490,19,78,9,"🍛","Chana masala"],
+                ["Veg Pulao with Raita",450,12,72,12,"🍚","Pulao"],
+                ["Palak Paneer with Roti",460,23,40,22,"🥬","Palak paneer"],
+                ["Sambar Rice with Papad",430,14,74,8,"🍲","Sambar (dish)"],
+                ["Quinoa Veggie Bowl",440,17,62,13,"🥗","Quinoa"],
+                ["Curd Rice with Pickled Veg",400,11,66,9,"🍚","Curd rice"]
+            ],
+
+            Snacks: [
+                ["Mixed Fruit Salad",120,2,28,1,"🍉","Fruit salad"],
+                ["Roasted Chana",150,9,22,3,"🥜","Roasted chickpeas"],
+                ["Sprouts Chaat",160,10,24,3,"🥗","Sprouting"],
+                ["Almonds & Walnuts (30g)",190,6,6,17,"🌰","Almond"],
+                ["Peanut Butter Toast",210,9,22,10,"🍞","Peanut butter"],
+                ["Makhana with Buttermilk",140,6,20,3,"🥛","Buttermilk"],
+                ["Banana Protein Smoothie",230,18,32,4,"🥤","Smoothie"],
+                ["Sweet Corn Chaat",170,5,30,4,"🌽","Chaat"]
+            ],
+
+            Dinner: [
+                ["Vegetable Khichdi",380,13,64,7,"🍲","Khichdi"],
+                ["Tofu Veg Stir Fry",340,22,22,16,"🥦","Tofu"],
+                ["Dal Tadka with Roti",420,17,62,10,"🍛","Dal"],
+                ["Mixed Veg Soup & Toast",300,10,44,8,"🍜","Vegetable soup"],
+                ["Paneer Tikka Salad",350,24,16,20,"🥗","Paneer tikka"],
+                ["Lentil Soup with Brown Bread",330,16,50,6,"🥣","Lentil soup"],
+                ["Veg Daliya",360,12,60,8,"🥣","Porridge"],
+                ["Stuffed Capsicum with Roti",370,15,48,12,"🫑","Stuffed peppers"]
+            ]
+        },
+
+        non: {
+
+            Breakfast: [
+                ["Egg Omelette with Toast",330,20,26,16,"🍳","Omelette"],
+                ["Boiled Eggs with Oats",340,22,36,10,"🥚","Boiled egg"],
+                ["Chicken Sandwich",380,26,40,12,"🥪","Chicken sandwich"],
+                ["Egg Bhurji with Paratha",410,20,38,20,"🍳","Egg bhurji"],
+                ["Scrambled Eggs & Avocado Toast",390,19,30,22,"🥑","Avocado toast"],
+                ["Egg Dosa",320,16,42,9,"🥞","Dosa"],
+                ["Tuna Sandwich",350,25,36,11,"🥪","Tuna salad"],
+                ["Egg White Wrap",300,24,30,8,"🌯","Wrap (food)"]
+            ],
+
+            Lunch: [
+                ["Grilled Chicken with Rice",520,40,58,12,"🍗","Grilled chicken rice meal"],
+                ["Chicken Curry with Roti",510,36,46,18,"🍛","Chicken curry"],
+                ["Fish Curry with Rice",490,34,56,13,"🐟","Fish curry"],
+                ["Egg Curry with Rice",470,24,60,14,"🍛","Egg curry"],
+                ["Light Chicken Biryani",540,34,66,14,"🍚","Biryani"],
+                ["Tandoori Chicken Salad",420,40,20,18,"🥗","Tandoori chicken"],
+                ["Chicken Quinoa Bowl",500,40,50,15,"🥗","Quinoa"],
+                ["Prawn Stir-fry with Rice",480,32,58,11,"🍤","Shrimp and prawn as food"]
+            ],
+
+            Snacks: [
+                ["Boiled Eggs (2)",155,13,1,11,"🥚","Boiled egg"],
+                ["Clear Chicken Soup",120,14,6,4,"🍵","Chicken soup"],
+                ["Tuna Salad",180,22,8,7,"🥗","Tuna salad"],
+                ["Grilled Chicken Strips",200,28,4,7,"🍗","Grilled chicken strips food"],
+                ["Whey Shake with Banana",240,26,28,3,"🥤","Banana whey protein shake"],
+                ["Chicken Tikka Bites",210,27,6,8,"🍢","Chicken tikka"],
+                ["Egg Salad",190,14,6,12,"🥗","Egg salad"],
+                ["Baked Fish Fingers",220,18,16,9,"🐟","Fish finger"]
+            ],
+
+            Dinner: [
+                ["Grilled Fish with Veggies",380,36,16,18,"🐟","Fish as food"],
+                ["Chicken Veg Soup & Toast",340,28,34,9,"🍜","Chicken soup"],
+                ["Chicken Stew",360,32,22,14,"🍲","Stew"],
+                ["Egg Curry with Roti",400,22,42,16,"🍛","Egg curry"],
+                ["Baked Salmon with Greens",430,34,10,28,"🍣","Salmon as food"],
+                ["Chicken Tikka Salad",350,36,14,16,"🥗","Chicken tikka"],
+                ["Prawn Curry with Roti",410,30,40,13,"🦐","Prawn curry"],
+                ["Turkey Veg Stir Fry",370,34,20,15,"🥘","Stir frying"]
+            ]
+        }
+    };
+
+    /* ================= DIET PLAN SETTINGS ================= */
+
+    const DAYS = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+
+    const MEALS = ["Breakfast","Lunch","Snacks","Dinner"];
+
+    const SHIFT = {
+        Breakfast: 0,
+        Lunch: 2,
+        Snacks: 4,
+        Dinner: 6
+    };
+
+    const weekSel = document.getElementById("weekSel");
+    const chosen = document.getElementById("chosen");
+    const tips = document.getElementById("tips");
+    const days = document.getElementById("days");
+    const summary = document.getElementById("summary");
+    const mealsContainer = document.getElementById("meals");
+
+    const registeredGoalText =
+        document.getElementById("registeredGoal")
+            .textContent.trim().toLowerCase();
+
+    const registeredFoodText =
+        document.getElementById("registeredFood")
+            .textContent.trim().toLowerCase();
+
+    const registeredPcos =
+        document.getElementById("registeredPcos")
+            .textContent.trim().toLowerCase();
+
+    function getRegisteredGoal() {
+
+        if (registeredPcos === "true" || registeredPcos === "yes") {
+            return "pcod";
+        }
+
+        if (registeredGoalText.includes("pcod") ||
+            registeredGoalText.includes("pcos")) {
+            return "pcod";
+        }
+
+        if (registeredGoalText.includes("maintenance")) {
+            return "maintenance";
+        }
+
+        if (registeredGoalText.includes("muscle")) {
+            return "muscle";
+        }
+
+        if (registeredGoalText.includes("gain")) {
+            return "gain";
+        }
+
+        if (registeredGoalText.includes("loss")) {
+            return "loss";
+        }
+
+        return "loss";
+    }
+
+    function getRegisteredType() {
+        return registeredFoodText.includes("non") ? "non" : "veg";
+    }
+
+    let savedWeek = 0;
+    let savedDay = (new Date().getDay() + 6) % 7;
+
+    try {
+        const saved = JSON.parse(
+            localStorage.getItem("fitsync_diet") || "null"
+        );
+
+        if (saved) {
+
+            if (Number.isInteger(saved.week) &&
+                saved.week >= 0 && saved.week <= 3) {
+                savedWeek = saved.week;
+            }
+
+            if (Number.isInteger(saved.day) &&
+                saved.day >= 0 && saved.day <= 6) {
+                savedDay = saved.day;
+            }
+        }
+
+    } catch(error) {
+        console.warn("Could not load saved diet selection.");
+    }
+
+    let state = {
+        goal: getRegisteredGoal(),
+        type: getRegisteredType(),
+        week: savedWeek,
+        day: savedDay
+    };
+
+    /* ================= MEAL SELECTION ================= */
+
+    function getMeal(type, meal, week, day, goal) {
+
+        const G = GOALS[goal];
+
+        const best = DATA[type][meal]
+            .slice()
+            .sort((a,b) => G.rank(b) - G.rank(a))
+            .slice(0,7);
+
+        return best[(day + week * 2 + SHIFT[meal]) % 7];
+    }
+
+    function save() {
+        try {
+            localStorage.setItem(
+                "fitsync_diet",
+                JSON.stringify(state)
+            );
+        } catch(error) {
+            console.warn("Could not save diet selection.");
+        }
+    }
+
+    function setGoal(goal) {
+        state.goal = goal;
+        save();
+        render();
+    }
+
+    function setType(type) {
+        state.type = type;
+        save();
+        render();
+    }
+
+    function setWeek(week) {
+        state.week = Number(week);
+        save();
+        render();
+    }
+
+    function setDay(day) {
+        state.day = day;
+        save();
+        render();
+    }
+
+    /* ================= RENDER DIET PLAN ================= */
+
+    function render() {
+
+        const G = GOALS[state.goal];
+
+        chosen.textContent =
+            `${G.e} ${G.name} · ${
+                state.type === "veg"
+                    ? "🟢 Vegetarian"
+                    : "🔴 Non-Veg"
+            } · Week ${state.week + 1}`;
+
+        tips.innerHTML =
+            `<b>${G.name} tips</b>
+             <ul>
+                ${G.tips.map(t => `<li>${t}</li>`).join("")}
+             </ul>`;
+
+        weekSel.value = state.week;
+
+        days.innerHTML = DAYS.map((day,index) => `
+            <button
+                class="${index === state.day ? 'on' : ''}"
+                onclick="setDay(${index})">
+                ${day}
+            </button>
+        `).join("");
+
+        let total = {
+            k: 0,
+            p: 0,
+            c: 0,
+            f: 0
+        };
+
+        let html = "";
+
+        const color =
+            state.type === "veg" ? "#1faa59" : "#d9402f";
+
+        MEALS.forEach(mealType => {
+
+            const meal = getMeal(
+                state.type,
+                mealType,
+                state.week,
+                state.day,
+                state.goal
+            );
+
+            const [
+                name,
+                kcal,
+                protein,
+                carbs,
+                fat,
+                emoji,
+                wiki
+            ] = meal;
+
+            const adjustedKcal = Math.round(kcal * G.k);
+            const adjustedProtein = Math.round(protein * G.p);
+            const adjustedCarbs = Math.round(carbs * G.c);
+            const adjustedFat = Math.round(fat * G.f);
+
+            total.k += adjustedKcal;
+            total.p += adjustedProtein;
+            total.c += adjustedCarbs;
+            total.f += adjustedFat;
+
+            const imageSource =
+                name === "Besan Chilla with Mint Chutney"
+                    ? "https://s2pvmagbzzxflf17.public.blob.vercel-storage.com/recipes/cmnwrqnk20007k104fw2befz2/1776196983186-Besan_cheela_with_mint_chutney.jpg"
+                    : IMAGE_FOLDER + slug(name) + ".jpg";
+
+            html += `
+                <div class="meal">
+
+                    <div class="img">
+                        ${emoji}
+
+                        <img
+                            src="${imageSource}"
+                            alt="${name}"
+                            loading="lazy"
+                            data-wiki="${wiki}"
+                            onerror="imgError(this)">
+
+                        <span class="tag">${mealType}</span>
+
+                        <span class="dot"
+                              style="border-color:${color}">
+                            <i style="background:${color}"></i>
+                        </span>
+                    </div>
+
+                    <div class="body">
+
+                        <h3>${name}</h3>
+
+                        <div class="kcal">
+                            ${adjustedKcal} kcal
+
+                            <span class="badge">
+                                ${G.badge(meal)}
+                            </span>
+                        </div>
+
+                        <div class="macros">
+                            <span>
+                                Protein <b>${adjustedProtein}g</b>
+                            </span>
+
+                            <span>
+                                Carbs <b>${adjustedCarbs}g</b>
+                            </span>
+
+                            <span>
+                                Fat <b>${adjustedFat}g</b>
+                            </span>
+                        </div>
+
+                    </div>
+                </div>
+            `;
+        });
+
+        mealsContainer.innerHTML = html;
+
+        summary.innerHTML = `
+            <div class="pill">
+                <b>${total.k}</b>
+                <span>Total kcal</span>
+            </div>
+
+            <div class="pill">
+                <b>${total.p}g</b>
+                <span>Protein</span>
+            </div>
+
+            <div class="pill">
+                <b>${total.c}g</b>
+                <span>Carbs</span>
+            </div>
+
+            <div class="pill">
+                <b>${total.f}g</b>
+                <span>Fat</span>
+            </div>
+        `;
+    }
+
+    /* ================= LOCAL IMAGE FILE NAMES ================= */
+
+    function listImageNames() {
+
+        const names = [];
+
+        ["veg","non"].forEach(type => {
+
+            MEALS.forEach(mealType => {
+
+                DATA[type][mealType].forEach(meal => {
+                    names.push(slug(meal[0]) + ".jpg");
+                });
+
+            });
+
+        });
+
+        console.log(names.join("\n"));
+
+        return names;
+    }
+
+    /* ================= START ================= */
+
+    render();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1157 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitSync - Personalized Workout Plans</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f5f8f6;
+            color: #26352b;
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(120deg, #105c38, #198754, #32a66b);
+            color: white;
+            text-align: center;
+            padding: 38px 15px;
+        }
+
+        header h1 {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            font-size: 15px;
+        }
+
+        nav {
+            background: #104d32;
+            padding: 15px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 3px 12px rgba(0,0,0,.12);
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin: 0 20px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        nav a:hover {
+            color: #b9f5ce;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .profile, .journey, .plan-heading, .completion {
+            background: white;
+            padding: 28px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 20px rgba(20,80,45,.07);
+            border: 1px solid #e8f0ea;
+        }
+
+        .profile {
+            border-top: 5px solid #198754;
+        }
+
+        .profile h2, .journey h2 {
+            color: #167447;
+            margin-bottom: 17px;
+            font-size: 22px;
+        }
+
+        .profile p {
+            margin: 9px 0;
+            font-size: 15px;
+        }
+
+        .profile strong {
+            color: #176b40;
+        }
+
+        .week-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 16px;
+            margin-top: 22px;
+        }
+
+        .week-card {
+            background: #f1f8f3;
+            border: 1px solid #dceee1;
+            border-left: 5px solid #198754;
+            border-radius: 12px;
+            padding: 19px;
+            transition: .25s;
+        }
+
+        .week-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 5px 15px rgba(0,0,0,.07);
+        }
+
+        .week-card h3 {
+            color: #176b40;
+            margin-bottom: 8px;
+            font-size: 17px;
+        }
+
+        .week-card p {
+            font-size: 13px;
+            color: #607267;
+        }
+
+        .week-card.active {
+            background: #d9f3e2;
+            border: 2px solid #198754;
+            box-shadow: 0 4px 15px rgba(25,135,84,.13);
+        }
+
+        .plan-heading {
+            text-align: center;
+            background: linear-gradient(135deg, #e5f7eb, #f7fcf8);
+            border: 1px solid #ccebd6;
+        }
+
+        .plan-heading h2 {
+            color: #126b40;
+            font-size: 25px;
+            margin-bottom: 12px;
+        }
+
+        .plan-heading p {
+            margin: 7px 0;
+            font-size: 14px;
+        }
+
+        .plan-heading strong {
+            color: #176b40;
+        }
+
+        .day-section {
+            margin-bottom: 30px;
+        }
+
+        .day-title {
+            background: linear-gradient(90deg, #176b40, #26965c);
+            color: white;
+            padding: 13px 20px;
+            border-radius: 10px;
+            margin-bottom: 17px;
+            font-size: 19px;
+        }
+
+        .exercise-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+            gap: 20px;
+        }
+
+        .exercise-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1px solid #e6eee8;
+            box-shadow: 0 5px 16px rgba(0,0,0,.06);
+            transition: transform .25s, box-shadow .25s;
+        }
+
+        .exercise-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 10px 25px rgba(25,100,55,.13);
+        }
+
+        .exercise-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: contain;
+            background: #f2f7f3;
+            padding: 12px;
+        }
+
+        .exercise-info {
+            padding: 19px;
+        }
+
+        .exercise-info h3 {
+            color: #176b40;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .exercise-info p {
+            margin: 7px 0;
+            font-size: 14px;
+            color: #58675d;
+        }
+
+        .exercise-info strong {
+            color: #304c39;
+        }
+
+        .exercise-label {
+            display: inline-block;
+            background: #e0f5e7;
+            color: #176b40;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 12px;
+        }
+
+        .rest-card {
+            background: linear-gradient(135deg, #e9f7ed, #ffffff);
+            padding: 35px 20px;
+            border-radius: 15px;
+            text-align: center;
+            border: 1px solid #d5ecdc;
+            box-shadow: 0 4px 15px rgba(0,0,0,.05);
+        }
+
+        .rest-card h3 {
+            color: #198754;
+            margin-bottom: 12px;
+            font-size: 21px;
+        }
+
+        .rest-card p {
+            color: #58675d;
+        }
+
+        .completion {
+            text-align: center;
+            border-top: 5px solid #198754;
+        }
+
+        .completion h2 {
+            color: #198754;
+            margin-bottom: 12px;
+            font-size: 23px;
+        }
+
+        .completion p {
+            margin: 10px 0;
+        }
+
+        .complete-btn {
+            background: linear-gradient(90deg, #198754, #27a765);
+            color: white;
+            border: none;
+            padding: 14px 27px;
+            border-radius: 9px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 18px 0;
+        }
+
+        .complete-btn:hover {
+            background: #126b40;
+        }
+
+        .complete-btn:disabled {
+            opacity: .65;
+            cursor: not-allowed;
+        }
+
+        .status {
+            font-weight: 600;
+            margin: 12px 0;
+        }
+
+        .progress-link {
+            display: inline-block;
+            background: #e2f4e8;
+            color: #176b40;
+            padding: 11px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            margin-top: 12px;
+        }
+
+        .progress-link:hover {
+            background: #ccebd6;
+        }
+
+        .notice {
+            background: #fff9e9;
+            border-left: 5px solid #e5ad35;
+            padding: 18px;
+            border-radius: 9px;
+            margin: 25px 0;
+            font-size: 14px;
+            color: #65552d;
+        }
+
+        footer {
+            text-align: center;
+            background: #104d32;
+            color: white;
+            padding: 22px;
+            margin-top: 40px;
+            font-size: 14px;
+        }
+
+        @media(max-width: 600px) {
+            header h1 {
+                font-size: 24px;
+            }
+
+            nav a {
+                display: inline-block;
+                margin: 5px 9px;
+            }
+
+            .container {
+                padding: 0 12px;
+            }
+
+            .profile, .journey, .plan-heading, .completion {
+                padding: 20px;
+            }
+
+            .exercise-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .week-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>💚 FitSync - Personalized Workout Plans</h1>
+    <p>Exercise Daily | Build Strength | Achieve Your Fitness Goals</p>
+</header>
+
+<nav>
+    <a href="/">Home</a>
+    <a href="/diet">Diet Plans</a>
+    <a href="/progress">Progress</a>
+</nav>
+
+<div class="container">
+
+    <section class="profile">
+        <h2>👤 Your Fitness Profile</h2>
+
+        <p>Welcome, <strong th:text="${fullName}">User</strong>!</p>
+
+        <p>
+            <strong>Gender:</strong>
+            <span id="genderValue" th:text="${gender}">Female</span>
+        </p>
+
+        <p>
+            <strong>Fitness Goal:</strong>
+            <span id="fitnessGoalValue" th:text="${fitnessGoal}">Weight Loss</span>
+        </p>
+
+        <p>
+            <strong>PCOD/PCOS Support:</strong>
+            <span id="pcosValue" th:text="${pcosSupport == 'Yes'}">false</span>
+        </p>
+
+        <span id="currentWeekValue"
+              th:text="${currentWeek}"
+              style="display:none;">1</span>
+    </section>
+
+    <section class="journey">
+        <h2>📅 Your 4-Week Workout Journey</h2>
+
+        <p>Your workout plan progresses gradually over four weeks.</p>
+
+        <div class="week-grid">
+
+            <div class="week-card" id="weekCard1">
+                <h3>Week 1 - Beginner</h3>
+                <p>Learn basic exercises and build consistency.</p>
+            </div>
+
+            <div class="week-card" id="weekCard2">
+                <h3>Week 2 - Progression</h3>
+                <p>Gradually increase repetitions.</p>
+            </div>
+
+            <div class="week-card" id="weekCard3">
+                <h3>Week 3 - Intermediate</h3>
+                <p>Improve strength and exercise control.</p>
+            </div>
+
+            <div class="week-card" id="weekCard4">
+                <h3>Week 4 - Improvement</h3>
+                <p>Review your progress and build consistency.</p>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="plan-heading">
+        <h2 id="weekHeading">Week 1 - Beginner</h2>
+        <p id="weekDescription">Learn basic exercises and build consistency.</p>
+
+        <p><strong>Selected Plan:</strong> <span id="planName"></span></p>
+        <p><strong>Fitness Goal:</strong> <span id="goalDisplay"></span></p>
+        <p><strong>Gender:</strong> <span id="genderDisplay"></span></p>
+        <p><strong>Training Level:</strong> <span id="levelDisplay"></span></p>
+    </section>
+
+    <div id="workoutDays"></div>
+
+    <section class="completion">
+        <h2>✅ Complete Your Daily Workout</h2>
+
+        <p>
+            Finished today's personalized workout?
+            Mark it as completed to update your Progress Dashboard.
+        </p>
+
+        <button type="button"
+                class="complete-btn"
+                id="completeWorkoutBtn"
+                onclick="toggleWorkoutCompletion()">
+            Mark Today's Workout as Completed
+        </button>
+
+        <p class="status" id="completionStatus">
+            ⏳ Checking today's workout status...
+        </p>
+
+        <p id="completionMessage"></p>
+
+        <a href="/progress" class="progress-link">
+            View Progress Dashboard
+        </a>
+    </section>
+
+    <div class="notice">
+        <strong>Important:</strong>
+        Start with a warm-up and finish with stretching.
+        Use a comfortable exercise level and increase intensity gradually.
+        Stop if you experience pain, dizziness or discomfort.
+        PCOD/PCOS support is a general exercise option, not medical treatment.
+    </div>
+
+    <p style="text-align:center;">
+        <a href="/" class="progress-link">← Back to Home</a>
+    </p>
+
+</div>
+
+<footer>
+    © 2026 FitSync | Your Personal Fitness Assistant
+</footer>
+
+<script th:inline="none">
+
+    // USER PROFILE
+
+    const gender = document.getElementById("genderValue")
+        .textContent.trim().toLowerCase();
+
+    const fitnessGoal = document.getElementById("fitnessGoalValue")
+        .textContent.trim();
+
+    const pcosSupport = document.getElementById("pcosValue")
+        .textContent.trim().toLowerCase() === "true";
+
+    let currentWeek = parseInt(
+        document.getElementById("currentWeekValue").textContent.trim()
+    );
+
+    if (isNaN(currentWeek) || currentWeek < 1) {
+        currentWeek = 1;
+    }
+
+    if (currentWeek > 4) {
+        currentWeek = 4;
+    }
+
+    // EXERCISE IMAGE DATABASE
+
+    const exercises = {
+
+        march: {
+            name: "Marching in Place",
+            target: "Warm-up",
+            type: "minutes",
+            value: 5,
+            image: "https://wger.de/media/exercise-images/1965/03c08a42-dedb-4a46-8d15-acaf497a35a2.png"
+        },
+
+        jumping: {
+            name: "Jumping Jacks",
+            target: "Full Body and Cardio",
+            type: "reps",
+            value: 15,
+            image: "https://wger.de/media/exercise-images/320/6c9124b6-3551-47a8-9c22-20141c8b9c53.png"
+        },
+
+        squat: {
+            name: "Bodyweight Squats",
+            target: "Thighs and Glutes",
+            type: "reps",
+            value: 10,
+            image: "https://wger.de/media/exercise-images/203/1c052351-2af0-4227-aeb0-244008e4b0a8.jpeg"
+        },
+
+        plank: {
+            name: "Plank",
+            target: "Core",
+            type: "seconds",
+            value: 15,
+            image: "https://wger.de/media/exercise-images/458/b7bd9c28-9f1d-4647-bd17-ab6a3adf5770.png"
+        },
+
+        highKnees: {
+            name: "High Knees",
+            target: "Cardio and Legs",
+            type: "seconds",
+            value: 20,
+            image: "https://wger.de/media/exercise-images/983/16245344-9957-4a24-8d61-f9939ed5f964.png"
+        },
+
+        lunge: {
+            name: "Forward Lunges",
+            target: "Legs and Glutes",
+            type: "reps",
+            value: 10,
+            image: "https://wger.de/media/exercise-images/984/5c7ffe68-e7b2-47f3-a22a-f9cc28640432.png"
+        },
+
+        bridge: {
+            name: "Glute Bridge",
+            target: "Glutes and Hips",
+            type: "reps",
+            value: 10,
+            image: "https://wger.de/media/exercise-images/265/7528acb4-b2cc-4b75-b6ae-d514cbd4f78b.png"
+        },
+
+        calf: {
+            name: "Calf Raises",
+            target: "Calves",
+            type: "reps",
+            value: 12,
+            image: "https://wger.de/media/exercise-images/622/9a429bd0-afd3-4ad0-8043-e9beec901c81.jpeg"
+        },
+
+        push: {
+            name: "Push Ups",
+            target: "Chest, Arms and Shoulders",
+            type: "reps",
+            value: 8,
+            image: "https://wger.de/media/exercise-images/1551/a6a9e561-3965-45c6-9f2b-ee671e1a3a45.png"
+        },
+
+        stretch: {
+            name: "Standing Stretch",
+            target: "Flexibility",
+            type: "minutes",
+            value: 5,
+            image: "https://wger.de/media/exercise-images/1230/9fd1e2fd-f2c4-432d-b3ae-5e5f24085777.webp"
+        },
+
+        birdDog: {
+            name: "Bird Dog",
+            target: "Core and Lower Back",
+            type: "seconds",
+            value: 15,
+            image: "https://wger.de/media/exercise-images/1572/3d14e761-a73d-49da-8804-f3016a7573ff.png"
+        },
+
+        superman: {
+            name: "Superman Hold",
+            target: "Back and Glutes",
+            type: "seconds",
+            value: 15,
+            image: "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Superman/0.jpg"
+        },
+
+        russian: {
+            name: "Russian Twist",
+            target: "Abdominal Muscles",
+            type: "reps",
+            value: 10,
+            image: "https://wger.de/media/exercise-images/1193/70ca5d80-3847-4a8c-8882-c6e9e485e29e.png"
+        },
+
+        donkey: {
+            name: "Donkey Kicks",
+            target: "Glutes and Hips",
+            type: "reps",
+            value: 10,
+            image: "https://static.exercisedb.dev/media/FAoIFMw.gif"
+        }
+    };
+
+    // WORKOUT PLANS
+
+    const plans = {
+
+        male: {
+
+            "Weight Loss": {
+                name: "Active Fat Loss and Cardio Plan",
+                days: [
+                    ["march", "jumping", "squat"],
+                    ["march", "highKnees", "plank"],
+                    ["march", "lunge", "birdDog"],
+                    ["march", "jumping", "push"],
+                    ["march", "squat", "russian"],
+                    ["march", "highKnees", "stretch"]
+                ]
+            },
+
+            "Weight Gain": {
+                name: "Strength and Healthy Weight Gain Plan",
+                days: [
+                    ["march", "squat", "push"],
+                    ["march", "bridge", "calf"],
+                    ["march", "lunge", "plank"],
+                    ["march", "push", "superman"],
+                    ["march", "squat", "calf"],
+                    ["march", "birdDog", "stretch"]
+                ]
+            },
+
+            "Muscle Building": {
+                name: "Muscle Building and Strength Plan",
+                days: [
+                    ["march", "push", "plank"],
+                    ["march", "squat", "calf"],
+                    ["march", "lunge", "bridge"],
+                    ["march", "push", "superman"],
+                    ["march", "squat", "russian"],
+                    ["march", "birdDog", "stretch"]
+                ]
+            },
+
+            "Weight Maintenance": {
+                name: "Full Body Fitness and Maintenance Plan",
+                days: [
+                    ["march", "squat", "push"],
+                    ["march", "jumping", "plank"],
+                    ["march", "lunge", "birdDog"],
+                    ["march", "bridge", "calf"],
+                    ["march", "highKnees", "russian"],
+                    ["march", "superman", "stretch"]
+                ]
+            }
+        },
+
+        female: {
+
+            "Weight Loss": {
+                name: "Balanced Cardio and Toning Plan",
+                days: [
+                    ["march", "squat", "bridge"],
+                    ["march", "jumping", "birdDog"],
+                    ["march", "lunge", "plank"],
+                    ["march", "highKnees", "calf"],
+                    ["march", "push", "russian"],
+                    ["march", "bridge", "stretch"]
+                ]
+            },
+
+            "Weight Gain": {
+                name: "Strength and Healthy Weight Gain Plan",
+                days: [
+                    ["march", "squat", "bridge"],
+                    ["march", "push", "calf"],
+                    ["march", "lunge", "birdDog"],
+                    ["march", "donkey", "superman"],
+                    ["march", "squat", "russian"],
+                    ["march", "bridge", "stretch"]
+                ]
+            },
+
+            "Muscle Building": {
+                name: "Full Body Muscle Strength Plan",
+                days: [
+                    ["march", "push", "squat"],
+                    ["march", "lunge", "plank"],
+                    ["march", "bridge", "superman"],
+                    ["march", "push", "calf"],
+                    ["march", "squat", "russian"],
+                    ["march", "birdDog", "stretch"]
+                ]
+            },
+
+            "Weight Maintenance": {
+                name: "Balanced Strength and Fitness Plan",
+                days: [
+                    ["march", "squat", "push"],
+                    ["march", "bridge", "plank"],
+                    ["march", "jumping", "birdDog"],
+                    ["march", "lunge", "calf"],
+                    ["march", "highKnees", "russian"],
+                    ["march", "superman", "stretch"]
+                ]
+            }
+        },
+
+        other: {
+
+            "Weight Loss": {
+                name: "Balanced Cardio and Fitness Plan",
+                days: [
+                    ["march", "jumping", "squat"],
+                    ["march", "highKnees", "plank"],
+                    ["march", "lunge", "birdDog"],
+                    ["march", "push", "calf"],
+                    ["march", "bridge", "russian"],
+                    ["march", "superman", "stretch"]
+                ]
+            },
+
+            "Weight Gain": {
+                name: "Balanced Strength and Weight Gain Plan",
+                days: [
+                    ["march", "squat", "bridge"],
+                    ["march", "push", "calf"],
+                    ["march", "lunge", "birdDog"],
+                    ["march", "superman", "plank"],
+                    ["march", "squat", "russian"],
+                    ["march", "bridge", "stretch"]
+                ]
+            },
+
+            "Muscle Building": {
+                name: "Full Body Strength Plan",
+                days: [
+                    ["march", "push", "plank"],
+                    ["march", "squat", "calf"],
+                    ["march", "lunge", "bridge"],
+                    ["march", "superman", "birdDog"],
+                    ["march", "push", "russian"],
+                    ["march", "squat", "stretch"]
+                ]
+            },
+
+            "Weight Maintenance": {
+                name: "Balanced Full Body Maintenance Plan",
+                days: [
+                    ["march", "squat", "push"],
+                    ["march", "jumping", "plank"],
+                    ["march", "lunge", "birdDog"],
+                    ["march", "bridge", "calf"],
+                    ["march", "highKnees", "russian"],
+                    ["march", "superman", "stretch"]
+                ]
+            }
+        }
+    };
+
+    // OPTIONAL PCOS/PCOD PLAN
+
+    const gentlePlan = {
+        name: "Gentle Low-Impact Wellness Plan",
+        days: [
+            ["march", "squat", "birdDog"],
+            ["march", "bridge", "stretch"],
+            ["march", "lunge", "plank"],
+            ["march", "donkey", "birdDog"],
+            ["march", "squat", "superman"],
+            ["march", "bridge", "stretch"]
+        ]
+    };
+
+    // SELECT USER'S PERSONALIZED PLAN
+
+    let genderKey = "other";
+
+    if (gender === "male") {
+        genderKey = "male";
+    } else if (gender === "female") {
+        genderKey = "female";
+    }
+
+    let goalKey = "Weight Maintenance";
+
+    const normalizedGoal = fitnessGoal.toLowerCase();
+
+    if (normalizedGoal.includes("loss")) {
+        goalKey = "Weight Loss";
+    } else if (normalizedGoal.includes("gain")) {
+        goalKey = "Weight Gain";
+    } else if (normalizedGoal.includes("muscle")) {
+        goalKey = "Muscle Building";
+    } else if (
+        normalizedGoal.includes("maintenance") ||
+        normalizedGoal.includes("maintain")
+    ) {
+        goalKey = "Weight Maintenance";
+    }
+
+    const selectedPlan = pcosSupport
+        ? gentlePlan
+        : plans[genderKey][goalKey];
+
+    // WEEKLY PROGRESSION
+
+    const weekInformation = {
+        1: {
+            title: "Beginner",
+            description: "Learn basic exercises and build consistency.",
+            sets: 2,
+            multiplier: 1
+        },
+
+        2: {
+            title: "Progression",
+            description: "Gradually increase repetitions.",
+            sets: 2,
+            multiplier: 1.2
+        },
+
+        3: {
+            title: "Intermediate",
+            description: "Improve strength and exercise control.",
+            sets: 3,
+            multiplier: 1.2
+        },
+
+        4: {
+            title: "Improvement",
+            description: "Review your progress and build consistency.",
+            sets: 3,
+            multiplier: 1.3
+        }
+    };
+
+    const currentInfo = weekInformation[currentWeek];
+
+    // UPDATE WEEK DISPLAY
+
+    document.getElementById("weekHeading").textContent =
+        "Week " + currentWeek + " - " + currentInfo.title;
+
+    document.getElementById("weekDescription").textContent =
+        currentInfo.description;
+
+    document.getElementById("planName").textContent =
+        pcosSupport ? gentlePlan.name : selectedPlan.name;
+
+    document.getElementById("goalDisplay").textContent = fitnessGoal;
+    document.getElementById("genderDisplay").textContent = gender;
+
+    document.getElementById("levelDisplay").textContent =
+        currentInfo.title;
+
+    for (let i = 1; i <= 4; i++) {
+        const card = document.getElementById("weekCard" + i);
+
+        if (i === currentWeek) {
+            card.classList.add("active");
+        } else {
+            card.classList.remove("active");
+        }
+    }
+
+    // EXERCISE DETAILS
+
+    function getDetails(exercise, week) {
+
+        const info = weekInformation[week];
+
+        if (exercise.type === "minutes") {
+            return exercise.value + " minutes - Light warm-up or stretching";
+        }
+
+        if (exercise.type === "seconds") {
+
+            let seconds = Math.round(
+                exercise.value * info.multiplier
+            );
+
+            return info.sets + " sets × " + seconds + " seconds";
+        }
+
+        let repetitions = Math.round(
+            exercise.value * info.multiplier
+        );
+
+        return info.sets + " sets × " + repetitions + " repetitions";
+    }
+
+    // CREATE EXERCISE CARD
+
+    function createExerciseCard(key, week) {
+
+        const exercise = exercises[key];
+
+        if (!exercise) {
+            return "";
+        }
+
+        const planText = getDetails(exercise, week);
+
+        return `
+        <div class="exercise-card">
+
+            <img
+                src="${exercise.image}"
+                alt="${exercise.name}"
+                loading="lazy"
+                onerror="this.onerror=null; this.src='https://placehold.co/600x400/eaf5ed/176c40?text=Exercise+Image';"
+            >
+
+            <div class="exercise-info">
+
+                <h3>${exercise.name}</h3>
+
+                <p><strong>Target:</strong> ${exercise.target}</p>
+
+                <p><strong>Plan:</strong> ${planText}</p>
+
+                <span class="exercise-label">
+                    Personalized Exercise
+                </span>
+
+            </div>
+        </div>
+    `;
+    }
+
+    // DISPLAY WEEKLY WORKOUT
+
+    function displayWorkout() {
+
+        const dayNames = [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday"
+        ];
+
+        const workoutContainer =
+            document.getElementById("workoutDays");
+
+        let html = "";
+
+        selectedPlan.days.forEach(function(dayExercises, index) {
+
+            html += `
+            <section class="day-section">
+
+                <h2 class="day-title">
+                    ${dayNames[index]}
+                </h2>
+
+                <div class="exercise-grid">
+        `;
+
+            dayExercises.forEach(function(exerciseKey) {
+
+                html += createExerciseCard(
+                    exerciseKey,
+                    currentWeek
+                );
+
+            });
+
+            html += `
+                </div>
+            </section>
+        `;
+        });
+
+        html += `
+        <section class="day-section">
+
+            <div class="rest-card">
+
+                <h3>Sunday - Rest and Recovery Day 🌿</h3>
+
+                <p>
+                    Take time to relax, hydrate and recover.
+                    Gentle walking or stretching is optional.
+                </p>
+
+            </div>
+
+        </section>
+    `;
+
+        workoutContainer.innerHTML = html;
+    }
+
+    displayWorkout();
+
+    // WORKOUT COMPLETION INTEGRATION
+
+    function getTodayDate() {
+
+        const today = new Date();
+
+        const year = today.getFullYear();
+
+        const month = String(
+            today.getMonth() + 1
+        ).padStart(2, "0");
+
+        const day = String(
+            today.getDate()
+        ).padStart(2, "0");
+
+        return year + "-" + month + "-" + day;
+    }
+
+    let workoutCompleted = false;
+
+    function updateCompletionUI() {
+
+        const button =
+            document.getElementById("completeWorkoutBtn");
+
+        const status =
+            document.getElementById("completionStatus");
+
+        if (workoutCompleted) {
+
+            button.textContent = "Undo Workout Completion";
+
+            status.textContent =
+                "✅ Today's workout is completed!";
+
+        } else {
+
+            button.textContent =
+                "Mark Today's Workout as Completed";
+
+            status.textContent =
+                "⏳ Today's workout is not completed yet.";
+        }
+    }
+
+    async function loadWorkoutStatus() {
+
+        const status =
+            document.getElementById("completionStatus");
+
+        try {
+
+            const response = await fetch(
+                "/progress/load?date=" + getTodayDate()
+            );
+
+            if (!response.ok) {
+                throw new Error("Unable to load workout status");
+            }
+
+            const data = await response.json();
+
+            workoutCompleted =
+                data.workoutPlanCompleted === true ||
+                data.workoutPlanCompleted === "true";
+
+            updateCompletionUI();
+
+        } catch (error) {
+
+            status.textContent =
+                "Workout status could not be loaded. Please refresh.";
+
+        }
+    }
+
+    async function toggleWorkoutCompletion() {
+
+        const button =
+            document.getElementById("completeWorkoutBtn");
+
+        const status =
+            document.getElementById("completionStatus");
+
+        const message =
+            document.getElementById("completionMessage");
+
+        button.disabled = true;
+        button.textContent = "Updating...";
+
+        const newStatus = !workoutCompleted;
+
+        try {
+
+            const response = await fetch(
+                "/progress/workout-complete",
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/x-www-form-urlencoded"
+                    },
+
+                    body: new URLSearchParams({
+                        date: getTodayDate(),
+                        completed: String(newStatus)
+                    })
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error("Unable to update workout");
+            }
+
+            workoutCompleted = newStatus;
+
+            updateCompletionUI();
+
+            message.textContent = workoutCompleted
+                ? "Great job! Your workout completion has been saved."
+                : "Your workout completion has been undone.";
+
+        } catch (error) {
+
+            status.textContent =
+                "Unable to update workout. Please try again.";
+
+            button.textContent = workoutCompleted
+                ? "Undo Workout Completion"
+                : "Mark Today's Workout as Completed";
+
+        } finally {
+
+            button.disabled = false;
+        }
+    }
+
+    loadWorkoutStatus();
+
+</script>
+
+</body>
+</html>
